@@ -1103,6 +1103,59 @@
                                     <div class="metric-box-norm">m • An toàn: 0.5 – 2.5m</div>
                                 </div>
                             </div>
+
+                        <!-- ============================================ -->
+                        <!-- HARDWARE STATUS PANEL v2.0                   -->
+                        <!-- ============================================ -->
+                        <div class="right-surface-card mt-3">
+                            <div class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size: 0.95rem;">
+                                <i class="bi bi-cpu-fill text-primary"></i>
+                                Trạng Thái Phần Cứng ESP32 v2.0
+                                <span class="badge bg-success-subtle text-success ms-auto" id="hw-sensor-badge">DS18B20 ✓</span>
+                            </div>
+
+                            <!-- LED Status Row -->
+                            <div class="d-flex align-items-center justify-content-between mb-2 p-2 rounded-3" style="background:#f8fafc;">
+                                <span class="small fw-semibold text-muted">ĐÈN LED CẢNH BÁO</span>
+                                <span id="hw-led-status" class="badge rounded-pill px-3 py-2 fw-bold" style="background:#22c55e;color:#fff;font-size:0.82rem;">
+                                    🟢 XANH — BÌNH THƯỜNG
+                                </span>
+                            </div>
+
+                            <!-- Buzzer Status Row -->
+                            <div class="d-flex align-items-center justify-content-between mb-2 p-2 rounded-3" style="background:#f8fafc;">
+                                <span class="small fw-semibold text-muted">BUZZER CÒI BÁO</span>
+                                <span id="hw-buzzer-status" class="badge rounded-pill px-3 py-2 fw-bold" style="background:#6b7280;color:#fff;font-size:0.82rem;">
+                                    🔇 TẮT HOÀN TOÀN
+                                </span>
+                            </div>
+
+                            <!-- Mode & Scenario Row -->
+                            <div class="d-flex align-items-center justify-content-between mb-2 p-2 rounded-3" style="background:#f8fafc;">
+                                <span class="small fw-semibold text-muted">CHẾ ĐỘ VẬN HÀNH</span>
+                                <div class="d-flex gap-2">
+                                    <span id="hw-mode-badge" class="badge rounded-pill px-2 py-1 fw-bold" style="background:#3b82f6;color:#fff;font-size:0.78rem;">
+                                        🤖 AUTO
+                                    </span>
+                                    <span id="hw-scenario-badge" class="badge rounded-pill px-2 py-1 fw-bold" style="background:#8b5cf6;color:#fff;font-size:0.78rem;">
+                                        KB: Thực tế
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- LCD Preview Row -->
+                            <div class="p-2 rounded-3 mt-1" style="background:#0f172a;font-family:'Courier New',monospace;">
+                                <div class="small mb-1" style="color:#94a3b8;font-size:0.7rem;">📟 LCD 16×2 I2C — Màn hình tại chỗ</div>
+                                <div id="hw-lcd-line1" style="color:#4ade80;font-size:0.82rem;letter-spacing:0.05em;">pH:7.25  DO:6.85 </div>
+                                <div id="hw-lcd-line2" style="color:#4ade80;font-size:0.82rem;letter-spacing:0.05em;">NTU:25.0 WQI:97  </div>
+                            </div>
+
+                            <!-- Sensor Source Note -->
+                            <div class="mt-2 small text-muted d-flex align-items-center gap-1">
+                                <i class="bi bi-thermometer-sun text-warning"></i>
+                                <span>Nhiệt độ: <b id="hw-temp-source">DS18B20 chống nước</b> (GPIO 4 · 1-Wire)</span>
+                            </div>
+                        </div>
                         </div>
 
                     </div>
@@ -1872,6 +1925,87 @@
                 pushChartData(chart1, data.time, data.ph, data.do);
                 pushChartData2(chart2, data.time, data.tss, data.level, data.temp);
             }
+
+            // 7. Tự động đồng bộ WQI Breakdown card
+            const loaiTramCurrent = currentSelectedStation === 2 ? 'Hồ' : 'Sông';
+            updateWqiBreakdown(ph, doVal, tss, temp, loaiTramCurrent);
+
+            // 8. Cập nhật Hardware Status Panel v2.0
+            updateHardwarePanel(data);
+        }
+
+        function updateHardwarePanel(data) {
+            const wqiNum  = data.wqi  !== undefined ? Math.round(data.wqi) : 100;
+            const level   = data.level !== undefined ? Number(data.level) : 1.5;
+            const ph      = data.ph   !== undefined ? Number(data.ph)    : 7.0;
+            const doVal   = data.do   !== undefined ? Number(data.do)    : 6.0;
+            const ntu     = data.ntu  !== undefined ? Number(data.ntu)   : 25.0;
+            const temp    = data.temp !== undefined ? Number(data.temp)  : 28.0;
+
+            // --- Xác định trạng thái LED ---
+            let ledText = '', ledBg = '';
+            if (level > 2.5) {
+                ledText = '🔴 ĐỎ NHẤP NHÁY 2Hz — LŨ KHẨN CẤP';  ledBg = '#dc2626';
+            } else if (level < 0.5) {
+                ledText = '🟡 VÀNG NHẤP NHÁY — MỰC NƯỚC CẠN';    ledBg = '#d97706';
+            } else if (wqiNum >= 76) {
+                ledText = '🟢 XANH SÁNG — BÌNH THƯỜNG';           ledBg = '#16a34a';
+            } else if (wqiNum >= 51) {
+                ledText = '🟡 VÀNG SÁNG — TRUNG BÌNH';            ledBg = '#ca8a04';
+            } else if (wqiNum >= 26) {
+                ledText = '🔴 ĐỎ SÁNG — Ô NHIỄM';                ledBg = '#dc2626';
+            } else {
+                ledText = '🔴 ĐỎ NHẤP NHÁY 2Hz — Ô NHIỄM NẶNG'; ledBg = '#991b1b';
+            }
+            const ledEl = document.getElementById('hw-led-status');
+            if (ledEl) { ledEl.textContent = ledText; ledEl.style.background = ledBg; }
+
+            // --- Xác định trạng thái Buzzer ---
+            let buzzerText = '', buzzerBg = '';
+            if (level > 2.5 || wqiNum <= 25) {
+                buzzerText = '🔊 CẤP 3 — HÚ LIÊN TỤC (KHẨN CẤP)'; buzzerBg = '#dc2626';
+            } else if (level < 0.5 || (wqiNum >= 51 && wqiNum <= 75)) {
+                buzzerText = '🔉 CẤP 1 — BÍP NHẸ / 30 GIÂY';       buzzerBg = '#ca8a04';
+            } else if (wqiNum >= 26 && wqiNum <= 50) {
+                buzzerText = '🔉 CẤP 2 — BÍP x2 / 5 GIÂY';         buzzerBg = '#ea580c';
+            } else {
+                buzzerText = '🔇 TẮT HOÀN TOÀN';                    buzzerBg = '#6b7280';
+            }
+            const buzzerEl = document.getElementById('hw-buzzer-status');
+            if (buzzerEl) { buzzerEl.textContent = buzzerText; buzzerEl.style.background = buzzerBg; }
+
+            // --- Chế độ vận hành ---
+            const modeBadge = document.getElementById('hw-mode-badge');
+            const scenBadge = document.getElementById('hw-scenario-badge');
+            if (modeBadge) {
+                // Dùng status để suy đoán chế độ (khi NORMAL và dữ liệu ổn định = AUTO)
+                modeBadge.textContent = '🤖 AUTO';
+                modeBadge.style.background = '#3b82f6';
+            }
+            if (scenBadge) {
+                if (data.status === 'NORMAL') {
+                    scenBadge.textContent = 'KB: Thực tế'; scenBadge.style.background = '#8b5cf6';
+                } else if (data.status === 'WARNING') {
+                    scenBadge.textContent = 'KB: Cảnh báo'; scenBadge.style.background = '#f59e0b';
+                } else {
+                    scenBadge.textContent = 'KB: Khẩn cấp'; scenBadge.style.background = '#dc2626';
+                }
+            }
+
+            // --- Cập nhật LCD Preview ---
+            const lcd1 = document.getElementById('hw-lcd-line1');
+            const lcd2 = document.getElementById('hw-lcd-line2');
+            if (lcd1) lcd1.textContent = `pH:${ph.toFixed(2).padEnd(5)} DO:${doVal.toFixed(2)}`;
+            if (lcd2) lcd2.textContent = `NTU:${ntu.toFixed(1).padEnd(5)} WQI:${wqiNum}`;
+
+            // --- Màu LCD thay đổi theo cảnh báo ---
+            const lcdColor = wqiNum >= 76 ? '#4ade80' : wqiNum >= 51 ? '#fbbf24' : '#f87171';
+            if (lcd1) lcd1.style.color = lcdColor;
+            if (lcd2) lcd2.style.color = lcdColor;
+
+            // --- Sensor source badge ---
+            const srcEl = document.getElementById('hw-temp-source');
+            if (srcEl) srcEl.textContent = `DS18B20 chống nước · ${temp.toFixed(1)}°C thực tế`;
         }
 
         function pushChartData(chart, label, d1, d2) {
@@ -2060,6 +2194,11 @@
                     badge.className = "badge status-badge-soft success";
                     badge.innerHTML = `<i class="bi bi-check-circle-fill"></i> BÌNH THƯỜNG`;
                 }
+                const audio = document.getElementById('alarm-sound');
+                if (audio) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
                 loadStations();
                 selectStation(currentSelectedStation);
                 loadAlerts();
@@ -2214,7 +2353,13 @@
 
         // Xác nhận đã xử lý thực địa → đóng modal + reset hệ thống
         function confirmRemediation() {
-            bootstrap.Modal.getInstance(document.getElementById('remediationModal'))?.hide();
+            const modalEl = document.getElementById('remediationModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+            document.body.classList.remove('modal-open');
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
             resetDemo();
         }
 

@@ -1,4 +1,5 @@
 ﻿PubSubClient
-DHT sensor library
-Adafruit Unified Sensor
+OneWire
+DallasTemperature
 ArduinoJson
+LiquidCrystal I2C

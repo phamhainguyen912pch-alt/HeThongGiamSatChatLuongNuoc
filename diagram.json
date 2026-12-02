@@ -1,35 +1,100 @@
 {
   "version": 1,
-  "author": "Nhom 08 - De tai 51",
+  "author": "Nhom 08 - De tai 51 (v2.1 - Clean Layout)",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-potentiometer", "id": "pot_ph", "top": -120, "left": -180, "attrs": { "label": "pH (0-14)" } },
-    { "type": "wokwi-potentiometer", "id": "pot_do", "top": -30, "left": -180, "attrs": { "label": "DO (0-10 mg/L)" } },
-    { "type": "wokwi-potentiometer", "id": "pot_ntu", "top": 60, "left": -180, "attrs": { "label": "NTU (0-200)" } },
-    { "type": "wokwi-dht22", "id": "dht22", "top": -100, "left": 180, "attrs": {} },
-    { "type": "wokwi-hc-sr04", "id": "sonar", "top": 50, "left": 180, "attrs": {} }
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp",       "top": 110, "left": 0,    "attrs": {} },
+
+    { "type": "wokwi-potentiometer",   "id": "pot_ph",    "top": 20,  "left": -230, "attrs": { "label": "pH (0-14)" } },
+    { "type": "wokwi-potentiometer",   "id": "pot_do",    "top": 110, "left": -230, "attrs": { "label": "DO (mg/L)" } },
+    { "type": "wokwi-potentiometer",   "id": "pot_ntu",   "top": 200, "left": -230, "attrs": { "label": "NTU (0-200)" } },
+
+    { "type": "wokwi-ds18b20",         "id": "ds18b20",   "top": 20,  "left": 290,  "attrs": { "label": "Nhiet do nuoc" } },
+    { "type": "wokwi-resistor",        "id": "r_ds18b20", "top": 60,  "left": 236,  "attrs": { "value": "4700", "label": "4.7k Pull-up" } },
+    { "type": "wokwi-hc-sr04",         "id": "sonar",     "top": 160, "left": 280,  "attrs": {} },
+
+    { "type": "wokwi-led",             "id": "led_green",  "top": 20,  "left": -460, "attrs": { "color": "green",  "label": "WQI Tot" } },
+    { "type": "wokwi-resistor",        "id": "r_green",    "top": 30,  "left": -400, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led",             "id": "led_yellow", "top": 70,  "left": -460, "attrs": { "color": "yellow", "label": "WQI TB" } },
+    { "type": "wokwi-resistor",        "id": "r_yellow",   "top": 80,  "left": -400, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led",             "id": "led_red",    "top": 120, "left": -460, "attrs": { "color": "red",    "label": "WQI Xau" } },
+    { "type": "wokwi-resistor",        "id": "r_red",      "top": 130, "left": -400, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led",             "id": "led_wifi",   "top": 170, "left": -460, "attrs": { "color": "blue",   "label": "WiFi OK" } },
+    { "type": "wokwi-resistor",        "id": "r_wifi",     "top": 180, "left": -400, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led",             "id": "led_mqtt",   "top": 220, "left": -460, "attrs": { "color": "orange", "label": "MQTT OK" } },
+    { "type": "wokwi-resistor",        "id": "r_mqtt",     "top": 230, "left": -400, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-buzzer",          "id": "buzzer",     "top": 280, "left": -440, "attrs": { "volume": "0.5",   "label": "Buzzer Canh Bao" } },
+
+    { "type": "wokwi-pushbutton",      "id": "btn_reset",  "top": 360, "left": -160, "attrs": { "color": "white", "label": "RESET Alarm" } },
+    { "type": "wokwi-pushbutton",      "id": "btn_mode",   "top": 360, "left": -70,  "attrs": { "color": "green", "label": "MODE" } },
+    { "type": "wokwi-pushbutton",      "id": "btn_scen",   "top": 360, "left": 20,   "attrs": { "color": "red",   "label": "SCENARIO" } },
+
+    { "type": "wokwi-lcd1602",         "id": "lcd",        "top": 345, "left": 150,  "attrs": { "pins": "i2c", "address": "0x27", "label": "LCD 16x2 I2C" } }
   ],
   "connections": [
-    [ "pot_ph:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "pot_ph:VCC", "esp:3V3", "red", [ "v0" ] ],
-    [ "pot_ph:SIG", "esp:D34", "green", [ "v0" ] ],
+    ["pot_ph:GND",    "esp:GND.1",      "black",   ["v0"]],
+    ["pot_ph:VCC",    "esp:3V3",        "red",     ["v0"]],
+    ["pot_ph:SIG",    "esp:D34",        "green",   ["v0"]],
 
-    [ "pot_do:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "pot_do:VCC", "esp:3V3", "red", [ "v0" ] ],
-    [ "pot_do:SIG", "esp:D35", "blue", [ "v0" ] ],
+    ["pot_do:GND",    "esp:GND.1",      "black",   ["v0"]],
+    ["pot_do:VCC",    "esp:3V3",        "red",     ["v0"]],
+    ["pot_do:SIG",    "esp:D35",        "blue",    ["v0"]],
 
-    [ "pot_ntu:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "pot_ntu:VCC", "esp:3V3", "red", [ "v0" ] ],
-    [ "pot_ntu:SIG", "esp:D32", "orange", [ "v0" ] ],
+    ["pot_ntu:GND",   "esp:GND.1",      "black",   ["v0"]],
+    ["pot_ntu:VCC",   "esp:3V3",        "red",     ["v0"]],
+    ["pot_ntu:SIG",   "esp:D32",        "orange",  ["v0"]],
 
-    [ "dht22:GND", "esp:GND.2", "black", [ "v0" ] ],
-    [ "dht22:VCC", "esp:3V3", "red", [ "v0" ] ],
-    [ "dht22:SDA", "esp:D4", "yellow", [ "v0" ] ],
+    ["ds18b20:GND",   "esp:GND.2",      "black",   ["v0"]],
+    ["ds18b20:VCC",   "esp:3V3",        "red",     ["v0"]],
+    ["ds18b20:DQ",    "esp:D4",         "yellow",  ["v0"]],
+    ["r_ds18b20:1",   "esp:3V3",        "red",     ["v0"]],
+    ["r_ds18b20:2",   "esp:D4",         "yellow",  ["v0"]],
 
-    [ "sonar:GND", "esp:GND.2", "black", [ "v0" ] ],
-    [ "sonar:VCC", "esp:VIN", "red", [ "v0" ] ],
-    [ "sonar:TRIG", "esp:D5", "purple", [ "v0" ] ],
-    [ "sonar:ECHO", "esp:D18", "white", [ "v0" ] ]
+    ["sonar:GND",     "esp:GND.2",      "black",   ["v0"]],
+    ["sonar:VCC",     "esp:VIN",        "red",     ["v0"]],
+    ["sonar:TRIG",    "esp:D5",         "purple",  ["v0"]],
+    ["sonar:ECHO",    "esp:D18",        "white",   ["v0"]],
+
+    ["r_green:1",     "esp:D25",        "green",   ["v0"]],
+    ["r_green:2",     "led_green:A",    "green",   ["v0"]],
+    ["led_green:C",   "esp:GND.1",      "black",   ["v0"]],
+
+    ["r_yellow:1",    "esp:D26",        "yellow",  ["v0"]],
+    ["r_yellow:2",    "led_yellow:A",   "yellow",  ["v0"]],
+    ["led_yellow:C",  "esp:GND.1",      "black",   ["v0"]],
+
+    ["r_red:1",       "esp:D27",        "red",     ["v0"]],
+    ["r_red:2",       "led_red:A",      "red",     ["v0"]],
+    ["led_red:C",     "esp:GND.1",      "black",   ["v0"]],
+
+    ["r_wifi:1",      "esp:D2",         "blue",    ["v0"]],
+    ["r_wifi:2",      "led_wifi:A",     "blue",    ["v0"]],
+    ["led_wifi:C",    "esp:GND.1",      "black",   ["v0"]],
+
+    ["r_mqtt:1",      "esp:D15",        "orange",  ["v0"]],
+    ["r_mqtt:2",      "led_mqtt:A",     "orange",  ["v0"]],
+    ["led_mqtt:C",    "esp:GND.1",      "black",   ["v0"]],
+
+    ["buzzer:1",      "esp:GND.1",      "black",   ["v0"]],
+    ["buzzer:2",      "esp:D33",        "gray",    ["v0"]],
+
+    ["btn_reset:1.l", "esp:D13",        "white",   ["v0"]],
+    ["btn_reset:2.l", "esp:GND.1",      "black",   ["v0"]],
+
+    ["btn_mode:1.l",  "esp:D14",        "lime",    ["v0"]],
+    ["btn_mode:2.l",  "esp:GND.1",      "black",   ["v0"]],
+
+    ["btn_scen:1.l",  "esp:D12",        "pink",    ["v0"]],
+    ["btn_scen:2.l",  "esp:GND.1",      "black",   ["v0"]],
+
+    ["lcd:GND",       "esp:GND.2",      "black",   ["v0"]],
+    ["lcd:VCC",       "esp:VIN",        "red",     ["v0"]],
+    ["lcd:SDA",       "esp:D21",        "cyan",    ["v0"]],
+    ["lcd:SCL",       "esp:D22",        "magenta", ["v0"]]
   ]
 }
